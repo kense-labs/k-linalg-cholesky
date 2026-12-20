@@ -1,6 +1,6 @@
 # k-linalg-cholesky
 
-K1610 · 正定分解 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K1610 · 正定分解 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 对称正定矩阵 Cholesky 分解 A = L L^T，校验对称性与正定性并报告重构误差。
 
@@ -11,7 +11,7 @@ K1610 · 正定分解 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import linalg_cholesky;`：
 
 ```sh
-k add kense-labs/k-linalg-cholesky --version "^0.1.0"
+k add kense-labs/k-linalg-cholesky --version "^0.1.1"
 k lock
 k audit
 ```
