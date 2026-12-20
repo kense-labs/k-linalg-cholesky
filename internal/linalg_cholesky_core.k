@@ -1,4 +1,4 @@
-namespace core;
+namespace linalg_cholesky_core;
 
 import std;
 import math;

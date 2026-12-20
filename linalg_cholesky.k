@@ -2,7 +2,7 @@ namespace linalg_cholesky;
 
 import std;
 import math;
-import .internal.core;
+import .internal.linalg_cholesky_core;
 
 struct CholeskyResult {
     ok:        bool    = false,
@@ -51,6 +51,6 @@ fn factor_spd(a: const f64[:], n: i64) -> CholeskyResult {
             }
         }
     }
-    out.recon_err = core::llt_error(a, out.l[..], n);
+    out.recon_err = linalg_cholesky_core::llt_error(a, out.l[..], n);
     return out;
 }
