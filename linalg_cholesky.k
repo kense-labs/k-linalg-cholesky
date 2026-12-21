@@ -12,7 +12,7 @@ struct CholeskyResult {
     recon_err: f64     = 0.0,
 }
 
-fn cholesky_diagnostic(rc: i64) -> const u8[:] {
+inline fn cholesky_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid matrix order"; }
     if rc == 2 { return "input size mismatch"; }
@@ -20,37 +20,45 @@ fn cholesky_diagnostic(rc: i64) -> const u8[:] {
     return "matrix is not positive definite";
 }
 
-fn factor_spd(a: const f64[:], n: i64) -> CholeskyResult {
+inline fn factor_spd(a: const f64[:], n: i64) -> CholeskyResult {
     if n < 1 || n > 6 {
         return CholeskyResult { ok: false, rc: 1, .. };
     }
     if a.len != n * n {
         return CholeskyResult { ok: false, rc: 2, .. };
     }
+    var am: f64[64] = [0.0; 64];
+    for idx in 0..a.len { am[idx & 63] = a[idx]; }
     for i in 0..n {
         for j in (i + 1)..n {
-            if abs(a[i * n + j] - a[j * n + i]) > 1.0e-9 {
+            if abs(am[(i * n + j) & 63] - am[(j * n + i) & 63]) > 1.0e-9 {
                 return CholeskyResult { ok: false, rc: 3, .. };
             }
         }
     }
-    var out = CholeskyResult { ok: true, rc: 0, n: n, .. };
+    var lm: f64[64] = [0.0; 64];
     for i in 0..n {
+        let in_off = i * n;
         for j in 0..(i + 1) {
-            var s = a[i * n + j];
+            let jn_off = j * n;
+            var s = am[(in_off + j) & 63];
             for k in 0..j {
-                s -= out.l[i * n + k] * out.l[j * n + k];
+                s -= lm[(in_off + k) & 63] * lm[(jn_off + k) & 63];
             }
             if i == j {
                 if s <= 1.0e-12 {
                     return CholeskyResult { ok: false, rc: 4, .. };
                 }
-                out.l[i * n + i] = sqrt(s);
+                lm[(in_off + i) & 63] = sqrt(s);
             } else {
-                out.l[i * n + j] = s / out.l[j * n + j];
+                lm[(in_off + j) & 63] = s / lm[(jn_off + j) & 63];
             }
         }
     }
-    out.recon_err = linalg_cholesky_core::llt_error(a, out.l[..], n);
+    var out = CholeskyResult { ok: true, rc: 0, n: n, recon_err: linalg_cholesky_core::llt_error(am, lm, n), .. };
+    let nn = n * n;
+    for idx in 0..out.l.len {
+        if idx < nn { out.l[idx] = lm[idx]; }
+    }
     return out;
 }
